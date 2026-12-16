@@ -77,5 +77,6 @@ export async function reagir(
   if (error) return { error: "Não foi possível registrar a reação." };
 
   updateTag(`wrapped-${username}`);
+  updateTag("ranking");
   return { error: null };
 }
