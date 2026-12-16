@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { updateTag } from "next/cache";
 import { getSupabase } from "./supabase";
-import { getUser, getRepos, getEvents } from "./github";
+import { getUser, getRepos, getEvents, buscarFresco } from "./github";
 import { calcularMetricas } from "./metrics";
 
 export type GerarState = { error: string | null };
@@ -79,4 +79,33 @@ export async function reagir(
   updateTag(`wrapped-${username}`);
   updateTag("ranking");
   return { error: null };
+}
+
+export async function atualizarWrapped(formData: FormData) {
+  const username = String(formData.get("usuario") ?? "").trim().toLowerCase();
+  if (!USUARIO_VALIDO.test(username)) throw new Error("Usuário inválido.");
+
+  const dados = await buscarFresco(username);
+  if (!dados) throw new Error("Usuário não encontrado no GitHub.");
+
+  const data = calcularMetricas(dados.user, dados.repos, dados.events);
+
+  const { error } = await getSupabase()
+    .from("wrapped")
+    .upsert(
+      {
+        username,
+        year: new Date().getFullYear(),
+        data,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "username,year" }
+    );
+
+  if (error) throw new Error("Não foi possível atualizar o Wrapped.");
+
+  updateTag(`github-${username}`);
+  updateTag(`wrapped-${username}`);
+  updateTag("ranking");
+  redirect(`/${username}`);
 }

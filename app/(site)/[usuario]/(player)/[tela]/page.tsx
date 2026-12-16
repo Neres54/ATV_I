@@ -4,6 +4,7 @@ import { getWrapped } from "@/lib/wrapped";
 import { TELAS, ehTela } from "@/lib/telas";
 import { getReacoes } from "@/lib/reacoes";
 import Reacoes from "@/components/Reacoes";
+import { atualizarWrapped } from "@/lib/actions";
 
 export default async function TelaPage({
   params,
@@ -104,6 +105,12 @@ export default async function TelaPage({
           {topRepo && <p>Destaque: {topRepo.name}</p>}
           {rhythm.weekday && <p>Mais ativo: {rhythm.weekday}, {rhythm.period}</p>}
           {contagem && <Reacoes usuario={wrapped.username} contagem={contagem} />}
+          <form action={atualizarWrapped}>
+            <input type="hidden" name="usuario" value={wrapped.username} />
+            <button type="submit" className="mt-2 text-sm underline">
+              Atualizar dados do GitHub
+            </button>
+          </form>
         </div>
 )}
 

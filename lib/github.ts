@@ -57,3 +57,15 @@ export async function getEvents(username: string) {
   cacheTag(`github-${username}`);
   return gh<GitHubEvent[]>(`/users/${username}/events/public?per_page=100`);
 }
+
+export async function buscarFresco(username: string) {
+  const user = await gh<GitHubUser>(`/users/${username}`);
+  if (!user) return null;
+
+  const [repos, events] = await Promise.all([
+    gh<GitHubRepo[]>(`/users/${username}/repos?per_page=100`),
+    gh<GitHubEvent[]>(`/users/${username}/events/public?per_page=100`),
+  ]);
+
+  return { user, repos: repos ?? [], events: events ?? [] };
+}
