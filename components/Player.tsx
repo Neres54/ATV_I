@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { TELAS } from "@/lib/telas";
 
@@ -10,6 +10,7 @@ const DURACAO_SEGUNDOS = 6;
 export default function Player({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const { usuario, tela } = useParams<{ usuario: string; tela: string }>();
+  const registrou = useRef(false);
 
   const indice = TELAS.findIndex((t) => t === tela);
   const anterior = TELAS[indice - 1];
@@ -23,6 +24,12 @@ export default function Player({ children }: { children: React.ReactNode }) {
   );
 
   useEffect(() => {
+    if (registrou.current) return;
+    registrou.current = true;
+    fetch(`/api/wrapped/${usuario}/view`, { method: "POST" }).catch(() => {});
+  }, [usuario]);
+
+  useEffect(() => {
     function aoTeclar(e: KeyboardEvent) {
       if (e.key === "ArrowRight") irPara(proxima);
       if (e.key === "ArrowLeft") irPara(anterior);
@@ -32,10 +39,6 @@ export default function Player({ children }: { children: React.ReactNode }) {
   }, [irPara, proxima, anterior]);
 
   if (indice === -1) return <>{children}</>;
-
-  useEffect(() => {
-  console.log("Player montou");
-}, []);
 
   return (
     <div className="relative min-h-screen">
