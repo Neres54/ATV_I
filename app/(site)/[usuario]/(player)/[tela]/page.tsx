@@ -2,6 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getWrapped } from "@/lib/wrapped";
 import { TELAS, ehTela } from "@/lib/telas";
+import { getReacoes } from "@/lib/reacoes";
+import Reacoes from "@/components/Reacoes";
 
 export default async function TelaPage({
   params,
@@ -24,6 +26,8 @@ export default async function TelaPage({
   const anterior = TELAS[indice - 1];
   const proxima = TELAS[indice + 1];
   const base = `/${wrapped.username}`;
+  const contagem =
+  tela === "resumo" ? await getReacoes(wrapped.id, wrapped.username) : null;
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center gap-6 p-6 text-center">
@@ -99,8 +103,9 @@ export default async function TelaPage({
           {languages[0] && <p>Linguagem favorita: {languages[0].name}</p>}
           {topRepo && <p>Destaque: {topRepo.name}</p>}
           {rhythm.weekday && <p>Mais ativo: {rhythm.weekday}, {rhythm.period}</p>}
+          {contagem && <Reacoes usuario={wrapped.username} contagem={contagem} />}
         </div>
-      )}
+)}
 
       <nav className="flex gap-4">
         {anterior ? <Link href={`${base}/${anterior}`}>← Voltar</Link> : <Link href={base}>← Capa</Link>}

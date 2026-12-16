@@ -43,3 +43,39 @@ export async function gerarWrapped(
   updateTag(`wrapped-${username}`);
   redirect(`/${username}`);
 }
+
+export type ReagirState = { error: string | null };
+
+const TIPOS = ["fogo", "palmas", "uau"];
+
+export async function reagir(
+  _anterior: ReagirState,
+  formData: FormData
+): Promise<ReagirState> {
+  const username = String(formData.get("usuario") ?? "").trim().toLowerCase();
+  const kind = String(formData.get("kind") ?? "");
+
+  if (!USUARIO_VALIDO.test(username)) return { error: "Usuário inválido." };
+  if (!TIPOS.includes(kind)) return { error: "Reação inválida." };
+
+  const supabase = getSupabase();
+
+  const { data: wrapped, error: erroBusca } = await supabase
+    .from("wrapped")
+    .select("id")
+    .eq("username", username)
+    .order("year", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (erroBusca || !wrapped) return { error: "Wrapped não encontrado." };
+
+  const { error } = await supabase
+    .from("reactions")
+    .insert({ wrapped_id: wrapped.id, kind });
+
+  if (error) return { error: "Não foi possível registrar a reação." };
+
+  updateTag(`wrapped-${username}`);
+  return { error: null };
+}
