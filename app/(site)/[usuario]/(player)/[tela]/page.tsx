@@ -8,6 +8,9 @@ export default async function TelaPage({
 }: {
   params: Promise<{ usuario: string; tela: string }>;
 }) {
+
+   new Error("Falha de teste");
+
   const { usuario, tela } = await params;
 
   if (!ehTela(tela)) notFound();
