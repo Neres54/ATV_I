@@ -9,7 +9,7 @@ Aluno: Paulo Germano da Silva Neres
 
 - App publicado (Vercel): atv-i.vercel.app
 - Repositório: https://github.com/Neres54/ATV_I.git
-- Vídeo (YouTube): [COLE AQUI O LINK DO VÍDEO]
+- Vídeo (YouTube): https://youtu.be/IjpH_VCglJo
 
 ## O que o app faz
 
